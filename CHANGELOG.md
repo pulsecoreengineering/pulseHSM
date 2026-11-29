@@ -5,7 +5,7 @@
 ### Fixed
 - `begin()` now resets the dropped-events counter (`_dropped`) and the last event payload (`currentEventData`) to 0. Previously both persisted across a restart, which could cause stale reads from `getDroppedEvents()` and `getEventData()` after `begin()`.
 
-## 2.0.0 — Breaking API change
+## 2.0.0: Breaking API change
 
 ### Changed (breaking)
 - **State tables are now compile-time constants.** The dynamic `addState()` and
@@ -24,14 +24,13 @@
   AVR and plain pointer dereferences everywhere else.
 - `PULSEHSM_NAMES` compile flag: set to `0` to strip every state-name string
   from the binary (useful on 2 KB AVR parts).
-- `getDroppedEvents()` — returns the number of `sendEvent()` calls that were
-  rejected because the queue was full; saturates at 255.
+- `getDroppedEvents()`: returns the number of `sendEvent()` calls rejected because the queue was full; saturates at 255.
 - Hot-path cache (`_updateChain[]`, `_curTimeoutMs`, `_curTimeoutNext`) rebuilt
   once per transition; avoids re-walking the parent chain or re-reading flash on
   every `loop()`.
 - `PULSEHSM_VALIDATE_TABLE` catches parent/child errors, depth violations, cycles,
   composites missing an `initialChild`, and half-wired timeouts as **compiler
-  errors** — nothing that used to be a runtime hang survives to the MCU.
+  errors**; nothing that used to be a runtime hang survives to the MCU.
 
 ### Migration from 1.x
 Replace dynamic construction with a table. For example, a two-state blink:
@@ -57,14 +56,14 @@ fsm.begin(ST_LED_ON);
 ## 1.2.1
 
 ### Added
-- **Initial (default) substates** — `setInitial(parent, child)` marks a direct
+- Initial (default) substates: `setInitial(parent, child)` marks a direct
   child as the default substate entered when a composite is targeted.
   `transitionTo(composite)` and `begin(composite)` now resolve recursively to
   the deepest initial leaf before running entry/exit chains. Fully backward
   compatible: without `setInitial`, every existing behaviour is unchanged.
 - `sendEvent()` now returns `bool` (`true` = queued, `false` = dropped). Existing
   callers that ignore the return value are source-compatible.
-- CI matrix extended to SAMD, RP2040, and STM32 — all architectures claimed in
+- CI matrix extended to SAMD, RP2040, and STM32; all architectures claimed in
   `library.properties` are now compiled on every push.
 - Expanded test suite: initial-substate resolution, queue overflow (asserting the
   `false` return), multi-instance isolation, `isInHierarchy` across hierarchy
@@ -79,8 +78,7 @@ fsm.begin(ST_LED_ON);
 ### Added
 - `PULSEHSM_SELF_TRANSITION_FULL_REINIT` compile-time option.
   - `0` (default): self-transitions reset the timer only (unchanged behaviour).
-  - `1`: self-transitions run `exit()` then `entry()` for **that state only** —
-    ancestors are left untouched (correct UML external self-transition semantics).
+  - `1`: self-transitions run `exit()` then `entry()` for **that state only**; ancestors are left untouched (correct UML external self-transition semantics).
 - Compile-time `static_assert`s for invalid configuration:
   - `PULSEHSM_MAX_EVENTS` must be a power of two (the ring buffer uses bitmask
     indexing; non-power-of-two sizes previously corrupted the queue **silently**).

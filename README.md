@@ -13,7 +13,7 @@ RP2040, SAMD and other Arduino-compatible targets.
 ## Features
 
 - Hierarchical states with `entry` / `exit` / `update` actions
-- Initial (default) substates — target a composite state and automatically enter its designated leaf
+- Initial (default) substates: target a composite state and automatically enter its designated leaf
 - Timed transitions (`timeoutMs` → `timeoutNext`)
 - Fixed-size, interrupt-safe event queue with optional `int32` payload
 - Event bubbling up the parent chain
@@ -30,7 +30,7 @@ other states. A **composite** (or superstate) is a state that has children; a
 it is simultaneously *in* all of that leaf's ancestors.
 
 **Why does this matter?** Shared behaviour lives in superstates. An `onEvent`
-handler in a superstate fires for every event that its children don't consume —
+handler in a superstate fires for every event that its children don't consume, so
 you write the E-stop logic once in `RUNNING` and it covers `STARTING`,
 `PROCESSING`, and `STOPPING` automatically.
 
@@ -49,7 +49,7 @@ exited or re-entered.
 ### Initial substates
 
 A composite state can designate one of its direct children as its **initial
-substate** — the default child entered when the composite is targeted. Set the
+substate**, the default child entered when the composite is targeted. Set the
 `initialChild` field in the composite's `StaticState` row:
 
 ```cpp
@@ -65,7 +65,7 @@ the machine descends all the way to the deepest initial leaf.
 
 Events are enqueued with `sendEvent()` (interrupt-safe) and dispatched up to
 `PULSEHSM_MAX_EVENTS` per `update()` tick, in FIFO order. Each event is fully
-dispatched — and any resulting transition applied — before the next event is
+dispatched, with any resulting transition applied, before the next event is
 dequeued. The machine walks from the current leaf up through its ancestors calling
 each state's `onEvent` until one returns `true` (handled). An `int32` payload can
 accompany every event; read it with `getEventData()` inside the handler.
@@ -73,7 +73,7 @@ accompany every event; read it with `getEventData()` inside the handler.
 ### Self-transitions
 
 `transitionTo(currentState)` is a self-transition. In the default *lightweight*
-mode (`PULSEHSM_SELF_TRANSITION_FULL_REINIT=0`) only the timer resets — no
+mode (`PULSEHSM_SELF_TRANSITION_FULL_REINIT=0`) only the timer resets; no
 `entry`/`exit` runs. In *full-reinit* mode (`=1`) `exit()` then `entry()` run
 for that one state; ancestors are untouched.
 
@@ -86,7 +86,7 @@ for that one state; ancestors are untouched.
 | `PULSEHSM_SELF_TRANSITION_FULL_REINIT` | 0 | 0 = timer reset only; 1 = exit()+entry() for that state |
 | `PULSEHSM_NAMES` | 1 | set to `0` to strip all name strings from the binary |
 
-State count is determined by the element count of your `StaticState` table — no
+State count is determined by the element count of your `StaticState` table. There is no
 `PULSEHSM_MAX_STATES` macro. Invalid values fail at compile time with a clear message.
 
 ## API reference

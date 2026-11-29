@@ -1,4 +1,4 @@
-# Serial Protocol Parser
+# Serial protocol parser
 
 **Demonstrates:** ISR-safe `sendEvent()` from a UART interrupt, byte-by-byte
 frame assembly, timeout reset on stale frames, event payloads for frame data.
@@ -21,10 +21,10 @@ COMPLETE      (frame ready; application reads it, then → IDLE)
 ```
 
 **Events:**
-- `EVT_BYTE` — byte received (payload = byte value); from UART ISR
-- `EVT_FRAME_OK` — checksum passed; generated internally after last byte
-- `EVT_FRAME_BAD` — checksum failed
-- `EVT_TIMEOUT` — no byte received within 50 ms while in RECEIVING
+- `EVT_BYTE`: byte received (payload = byte value); from UART ISR
+- `EVT_FRAME_OK`: checksum passed; generated internally after last byte
+- `EVT_FRAME_BAD`: checksum failed
+- `EVT_TIMEOUT`: no byte received within 50 ms while in RECEIVING
 
 ## Full example
 
@@ -233,7 +233,7 @@ additional cross-core FIFO or mutex. PulseHSM's queue is only ISR-safe on a
 
 **Why `EVT_TIMEOUT` via `receiving_update()`?**  
 `receiving_update()` reads `getStateElapsed()` so the timeout starts fresh every
-time `RECEIVING` is (re)entered — even mid-stream if the length is invalid and
+time `RECEIVING` is (re)entered, even mid-stream if the length is invalid and
 we re-enter. A fixed `timeoutMs` in the `StaticState` row would work equally well
 here; the `update()` approach is shown to demonstrate dynamic timeout logic.
 
@@ -246,7 +246,7 @@ the state is already `ST_VALIDATING`. No race condition.
 
 **`COMPLETE` with immediate self-exit**  
 `complete_entry()` calls the application callback, then immediately queues a
-transition back to `IDLE`. The machine never pauses at `COMPLETE` — it is just a
+transition back to `IDLE`. The machine never pauses at `COMPLETE`; it is just a
 named transition point that makes the sequence explicit in the state diagram.
 
 **No hierarchy needed**  

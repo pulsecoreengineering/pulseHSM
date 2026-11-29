@@ -1,4 +1,4 @@
-# UI Menu System
+# UI menu system
 
 **Demonstrates:** deep nesting, back-navigation with `getPreviousState()`, composite
 entry via `initialChild`, `isInHierarchy()` for breadcrumb display, event payloads
@@ -24,11 +24,11 @@ ROOT_MENU             (initial screen)
 ```
 
 **Events:**
-- `EVT_UP` / `EVT_DOWN` — scroll cursor (payload: steps)
-- `EVT_ENTER` — activate current item
-- `EVT_BACK` — go to parent menu
-- `EVT_TIMEOUT` — no activity → SCREENSAVER
-- `EVT_WAKE` — any input while screensaver → MAIN_MENU
+- `EVT_UP` / `EVT_DOWN`: scroll cursor (payload: steps)
+- `EVT_ENTER`: activate current item
+- `EVT_BACK`: go to parent menu
+- `EVT_TIMEOUT`: no activity → SCREENSAVER
+- `EVT_WAKE`: any input while screensaver → MAIN_MENU
 
 ## Full example
 
@@ -262,7 +262,7 @@ void loop() {
 ## Key design decisions
 
 **`EVT_TIMEOUT` at the root**  
-`ROOT`'s `timeoutMs = 30000` is set but `timeoutNext = -1` — the timeout fires
+`ROOT`'s `timeoutMs = 30000` is set but `timeoutNext = -1`; the timeout fires
 `EVT_TIMEOUT` into `rootEvent`, which then calls `transitionTo(ST_SCREENSAVER)`.
 Alternatively, set `timeoutNext = ST_SCREENSAVER` directly and skip the handler.
 
@@ -273,8 +273,7 @@ No per-leaf back-target tracking needed.
 
 **`initialChild` on `SETTINGS_MENU`**  
 `transitionTo(ST_SETTINGS_MENU)` resolves to `DISPLAY_SETTINGS` automatically.
-Every entry into Settings always starts at the first item — consistent UX with
-zero extra code.
+Every entry into Settings always starts at the first item, giving consistent UX with zero extra code.
 
 **Breadcrumbs with `isInHierarchy`**  
 `isInHierarchy(ST_SETTINGS_MENU)` is `true` for both `DISPLAY_SETTINGS` and

@@ -17,15 +17,15 @@ designed to be adapted directly to a project.
 
 | Feature | Vending | Device Mgr | Machine Ctrl | Menu | Protocol |
 |---|:---:|:---:|:---:|:---:|:---:|
-| Hierarchy / superstates | ✓ | ✓ | ✓ | ✓ | — |
-| `initialChild` | ✓ | ✓ | ✓ | ✓ | — |
-| Event payloads | ✓ | ✓ | — | ✓ | ✓ |
-| Event bubbling | ✓ | — | ✓ | ✓ | — |
-| Timed transitions | — | ✓ | ✓ | — | ✓ |
-| ISR `sendEvent` | — | — | — | — | ✓ |
-| `isInHierarchy` | ✓ | ✓ | ✓ | — | — |
-| `getPreviousState` | — | ✓ | — | ✓ | — |
-| Self-transition | — | ✓ | — | — | — |
+| Hierarchy / superstates | yes | yes | yes | yes | - |
+| `initialChild` | yes | yes | yes | yes | - |
+| Event payloads | yes | yes | - | yes | yes |
+| Event bubbling | yes | - | yes | yes | - |
+| Timed transitions | - | yes | yes | - | yes |
+| ISR `sendEvent` | - | - | - | - | yes |
+| `isInHierarchy` | yes | yes | yes | - | - |
+| `getPreviousState` | - | yes | - | yes | - |
+| Self-transition | - | yes | - | - | - |
 
 ## General patterns
 
@@ -71,8 +71,8 @@ void monitorUpdate() {
 
 ### Timeout as a watchdog
 
-Use `timeoutMs` + `timeoutNext` as a lightweight watchdog — if the state hasn't
-received its expected event in time, automatically recover:
+Use `timeoutMs` + `timeoutNext` as a lightweight watchdog. If the state hasn't
+received its expected event in time, it automatically recovers:
 
 ```cpp
 // WAITING_FOR_ACK times out after 2 s → RETRY

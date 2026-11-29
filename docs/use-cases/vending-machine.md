@@ -20,8 +20,7 @@ OUT_OF_SERVICE  ← EVT_SERVICED → OPERATIONAL
 
 - `EVT_FAULT` is handled **once** in `OPERATIONAL`. Whether the machine is idle,
   mid-selection, or dispensing, the fault handler fires automatically via bubbling.
-- `transitionTo(ST_HAS_MONEY)` always lands in `SELECTING` (the initial substate)
-  — no need to spell it out at every call site.
+- `transitionTo(ST_HAS_MONEY)` always lands in `SELECTING` (the initial substate); no need to spell it out at every call site.
 - `isInHierarchy(ST_OPERATIONAL)` lets the display code know whether to show the
   normal UI or the out-of-service banner without reaching into the machine's
   internals.
@@ -214,5 +213,4 @@ void loop() {
 - `operationalEvent` returns `false` for any event it doesn't handle, so children
   can consume events like `EVT_COIN` and `EVT_SELECT` without them being swallowed
   by the superstate.
-- Returning credit after dispensing is encapsulated entirely in `dispensingEvent` —
-  no external code needs to know about it.
+- Returning credit after dispensing is encapsulated entirely in `dispensingEvent`. No external code needs to know about it.
