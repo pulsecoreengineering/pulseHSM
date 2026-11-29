@@ -65,7 +65,7 @@ void lcd_cursor(int pos)           { Serial.print("  cursor -> "); Serial.printl
 void lcd_screensaver()             { Serial.println("[screensaver]"); }
 
 // ---- ROOT_MENU (root superstate) ----------------------------------------
-// Timeout fires here if no child handles EVT_TIMEOUT.
+// EVT_TIMEOUT arrives from loop()'s inactivity check and bubbles here.
 bool rootEvent(uint8_t e) {
   if (e == EVT_TIMEOUT) {
     fsm.transitionTo(ST_SCREENSAVER);
@@ -225,7 +225,7 @@ void audioSettings_entry();   bool audioSettings_event(uint8_t e);
 // ---- State table ---------------------------------------------------------
 //                                          name       upd  entry                  exit  ms      next  event                  parent           initChild
 constexpr PulseHSM::StaticState TABLE[ST_COUNT] PULSEHSM_TABLE = {
-    [ST_ROOT]             = { PULSEHSM_NAME("ROOT"),    nullptr, nullptr,               nullptr, 30000, ST_SCREENSAVER, rootEvent,           -1,              ST_MAIN_MENU          },
+    [ST_ROOT]             = { PULSEHSM_NAME("ROOT"),    nullptr, nullptr,               nullptr, 0,     -1,             rootEvent,           -1,              ST_MAIN_MENU          },
     [ST_SCREENSAVER]      = { PULSEHSM_NAME("SCR"),     nullptr, screensaver_entry,     nullptr, 0,     -1,             screensaver_event,   ST_ROOT,         -1                    },
     [ST_MAIN_MENU]        = { PULSEHSM_NAME("MAIN"),    nullptr, mainMenu_entry,        nullptr, 0,     -1,             mainMenu_event,      ST_ROOT,         ST_SETTINGS_MENU      },
     [ST_INFO_SCREEN]      = { PULSEHSM_NAME("INFO"),    nullptr, infoScreen_entry,      nullptr, 0,     -1,             infoScreen_event,    ST_MAIN_MENU,    -1                    },
@@ -238,13 +238,17 @@ PULSEHSM_VALIDATE_TABLE(TABLE, ST_COUNT);
 PulseHSM fsm(TABLE, ST_COUNT);
 
 // ---- setup / loop -------------------------------------------------------
+unsigned long lastInput = 0;
+
 void setup() {
   Serial.begin(115200);
+  lastInput = millis();
   fsm.begin(ST_ROOT);   // → MAIN_MENU (initialChild) → SETTINGS_MENU → DISPLAY_SETTINGS
 }
 
 void loop() {
   if (Serial.available()) {
+    lastInput = millis();
     switch (Serial.read()) {
       case 'u': fsm.sendEvent(EVT_UP);      break;
       case 'd': fsm.sendEvent(EVT_DOWN);    break;
@@ -255,16 +259,19 @@ void loop() {
     printBreadcrumb();
   }
 
+  if (fsm.getCurrentState() != ST_SCREENSAVER && millis() - lastInput > 30000UL) {
+    lastInput = millis();
+    fsm.sendEvent(EVT_TIMEOUT);
+  }
+
   fsm.update();
 }
 ```
 
 ## Key design decisions
 
-**`EVT_TIMEOUT` at the root**  
-`ROOT`'s `timeoutMs = 30000` is set but `timeoutNext = -1`; the timeout fires
-`EVT_TIMEOUT` into `rootEvent`, which then calls `transitionTo(ST_SCREENSAVER)`.
-Alternatively, set `timeoutNext = ST_SCREENSAVER` directly and skip the handler.
+**Screensaver via inactivity tracking**  
+`ST_ROOT` is a superstate; the library only checks the timeout of the current leaf. A `timeoutMs` on a composite state is never checked. The sketch tracks inactivity externally: `lastInput` is set whenever a key is read, and `loop()` fires `EVT_TIMEOUT` after 30 seconds of silence. The event bubbles to `rootEvent`, which calls `transitionTo(ST_SCREENSAVER)`.
 
 **`EVT_BACK` bubbling**  
 `DISPLAY_SETTINGS` and `AUDIO_SETTINGS` do not handle `EVT_BACK`. The event

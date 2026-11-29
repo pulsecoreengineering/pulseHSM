@@ -106,6 +106,8 @@ The scheduler tick. Call it once per `loop()`. Each tick does four things in thi
 3. Runs the `update()` callbacks from the outermost ancestor down to the current leaf.
 4. Applies a pending transition that was requested by a timeout or an `update()` callback.
 
+Only the current leaf's `timeoutMs` is checked. A `timeoutMs` set on a superstate (a state with children) is never checked and never fires; use an external inactivity check in `loop()` with `sendEvent()` instead.
+
 ---
 
 ## transitionTo()

@@ -46,7 +46,7 @@ fsm.begin(ST_LED_ON);
 
 ## v1.2.1 (2025-07-15)
 
-First public release, superseded by v2.0.0.
+The last 1.x release, superseded by v2.0.0.
 
 ### Features
 - Hierarchical state machine (HSM) with nesting up to `PULSEHSM_MAX_DEPTH`.
