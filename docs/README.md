@@ -57,14 +57,14 @@ void loop()  { fsm.update(); }
 
 ## Memory footprint
 
-These numbers are for the defaults (`PULSEHSM_MAX_EVENTS 8`, `PULSEHSM_MAX_DEPTH 4`):
+Measured on hardware with the defaults (`PULSEHSM_MAX_EVENTS 8`, `PULSEHSM_MAX_DEPTH 4`):
 
-| MCU | Flash (approx.) | RAM (approx.) |
+| MCU | `sizeof(PulseHSM)` | `sizeof(StaticState)` |
 |---|---|---|
-| AVR (ATmega328P) | ~1.1 KB | ~120 B |
-| ARM Cortex-M (ESP32, RP2040, STM32, SAMD) | ~1.4 KB | ~160 B |
+| Arduino Uno (AVR, ATmega328P) | 74 B | 17 B (PROGMEM — flash, not RAM) |
+| ESP32 | 96 B | 32 B |
 
-On AVR the `StaticState` table lives in flash (`PULSEHSM_TABLE = PROGMEM`), so each state adds no RAM to the struct table itself. However, the name string pointed to by each `name` field is ordinary `.rodata` and still lands in SRAM unless you set `PULSEHSM_NAMES=0`. Raising `PULSEHSM_MAX_EVENTS` adds 5 bytes of RAM per slot.
+`sizeof(PulseHSM)` is the RAM cost of one machine instance. `sizeof(StaticState)` is the per-state cost: on AVR the table is placed in PROGMEM by `PULSEHSM_TABLE`, so each state costs 17 B of flash and 0 B of RAM for the table itself. The name string each state holds still lands in SRAM unless you set `PULSEHSM_NAMES=0`. Raising `PULSEHSM_MAX_EVENTS` adds 5 B of RAM per slot.
 
 ## Limitations
 
