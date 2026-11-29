@@ -55,4 +55,4 @@ An event from `sendEvent()` goes to the current leaf's `onEvent` handler first. 
 | LCA | Lowest common ancestor: the deepest state that is an ancestor of both the source and the target of a transition |
 | Initial substate | The default child entered when a composite state is targeted directly |
 | Event bubbling | An unhandled event goes to the parent's handler |
-| Deferred transition | A `transitionTo()` from an `update()` callback or timeout sets a pending state applied at step 4. A call from `onEvent()` runs immediately after that handler. |
+| Deferred transition | `transitionTo()` sets a pending state. A request from `onEvent()` runs right after that event, before the next one. A request from `update()` or a timeout runs at the end of the current `update()` call |

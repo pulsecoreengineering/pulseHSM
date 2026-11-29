@@ -131,8 +131,7 @@ bool receiving_event(uint8_t e) {
 
 // ---- VALIDATING ---------------------------------------------------------
 // Entered immediately after the checksum byte. EVT_FRAME_OK/BAD was
-// already queued in receiving_event; it is next in the queue and fires
-// in the same tick (receiving_event triggered the transition to here).
+// already queued in receiving_event; it fires here in the same update() call.
 
 bool validating_event(uint8_t e) {
   if (e == EVT_FRAME_OK) {

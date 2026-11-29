@@ -18,7 +18,7 @@ Without initial substates, every transition that means "go back to the operation
 
 ## The `initialChild` field
 
-Every `StaticState` has an `initialChild` field, the ninth and last positional field in the struct. Set it to the index of a direct child to make that child the default entry point. Leave it as `-1` for leaf states only. Every composite state must have an `initialChild` configured; `PULSEHSM_VALIDATE_TABLE` enforces this.
+Every `StaticState` has an `initialChild` field, the ninth and last positional field in the struct. Set it to the index of a direct child to make that child the default entry point. Leave it as `-1` for leaf states. Every composite state must name one, and `PULSEHSM_VALIDATE_TABLE` rejects a composite whose `initialChild` is `-1`.
 
 ```cpp
 enum StateID : int8_t {
@@ -99,4 +99,4 @@ Say `ROOT` contains `MID`, and `MID` contains `LEAF`. You can't set `ROOT.initia
 
 ### A composite with no `initialChild`
 
-Suppose you call `fsm.begin(ST_COMPOSITE)` or `fsm.transitionTo(ST_COMPOSITE)` and `ST_COMPOSITE.initialChild == -1`. Then `begin()` returns `false`. `transitionTo()` enters the composite itself, leaving the machine in a composite state rather than a leaf — a programming error. `PULSEHSM_VALIDATE_TABLE` flags this at compile time, so it never reaches the MCU.
+Suppose a table skips `PULSEHSM_VALIDATE_TABLE` and a composite has `initialChild == -1`. Then `fsm.begin(ST_COMPOSITE)` returns `false` and starts nothing, while `fsm.transitionTo(ST_COMPOSITE)` enters the composite itself and leaves the machine in a non-leaf state. With the validator in place the table doesn't build, so neither case reaches the MCU.

@@ -26,8 +26,8 @@ MACHINE  (root superstate — E-stop handler here)
 ```
 
 **Events:**
-- `EVT_START` — IDLE → RUNNING (→ STARTING via initialChild)
-- `EVT_READY` — STARTING → OPERATING (→ NORMAL via initialChild)
+- `EVT_START` — IDLE → RUNNING (→ STARTING via `initialChild`)
+- `EVT_READY` — STARTING → OPERATING (→ NORMAL via `initialChild`)
 - `EVT_BOOST` — NORMAL → BOOSTING
 - `EVT_PAUSE` — any RUNNING child → PAUSED
 - `EVT_RESUME` — PAUSED → OPERATING (→ NORMAL)

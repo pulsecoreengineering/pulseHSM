@@ -22,7 +22,7 @@ Default: `4`. Minimum: `1`.
 
 The maximum number of ancestors a leaf may have. A leaf at depth 4 has four ancestors: parent, grandparent, great-grandparent and root. `PULSEHSM_VALIDATE_TABLE` gives a compiler error if any state in the table is deeper than this.
 
-The depth also sizes a stack array used while walking the entry and exit chains (`int8_t path[PULSEHSM_MAX_DEPTH + 1]`), so higher values use a little more stack. It also sets the size of `_updateChain[]`, the hot-path cache that holds the active ancestor chain between transitions so the hot path (`update()` and timeout checks) never re-walks the table.
+The depth also sizes a stack array used while walking the entry and exit chains (`int8_t path[PULSEHSM_MAX_DEPTH + 1]`), so higher values use a little more stack. Each machine also keeps a cached update chain of `PULSEHSM_MAX_DEPTH + 1` function pointers, so every extra level costs one pointer of RAM per `PulseHSM` instance.
 
 ```cpp
 #define PULSEHSM_MAX_DEPTH 6   // allow up to 6 levels of nesting

@@ -17,7 +17,7 @@ RP2040, SAMD and other Arduino-compatible targets.
 - Timed transitions (`timeoutMs` → `timeoutNext`)
 - Fixed-size, interrupt-safe event queue with optional `int32` payload
 - Event bubbling up the parent chain
-- Transitions from event handlers apply immediately; from `update()` callbacks or timeout, at step 4 of the tick
+- Deferred transitions (from `update()` and timeouts, applied at the end of `update()`; from `onEvent()`, applied right after that event)
 - Fully static: everything sized at compile time
 
 ## Concepts
@@ -120,7 +120,7 @@ void update();  // call once per loop()
 
 // ---- Transitions & events ---------------------------------------------------
 
-// From onEvent(): runs immediately. From update()/timeout: applies at step 4.
+// Deferred transition. From onEvent(): runs right after that event. From update(): runs at the end of update().
 void transitionTo(int toState);
 
 // Enqueue an event (interrupt-safe). Returns true if queued, false if full.
@@ -152,16 +152,16 @@ Each example is self-contained and compiled for AVR, ESP32, SAMD, RP2040, and ST
 
 | Example | Shows |
 |---|---|
-| `Blink` | Basics: leaf states, timed transitions |
-| `ButtonHold` | Event-driven states: short-press vs. long-press with hold detection |
-| `TrafficLight` | Flat timed FSM; an event pre-empting a timed transition |
-| `TrafficLightTimed` | Chained timed transitions with no events |
-| `VendingMachine` | Event payloads, hierarchy, shared fault handling via event bubbling |
+| `Blink` | Minimal timed machine: two states that alternate through timeouts |
+| `ButtonHold` | Event-driven button with hold detection |
+| `TrafficLightTimed` | Chained timed transitions |
+| `TrafficLight` | Flat timed machine; an event cutting a timed state short |
 | `ButtonDebounce` | Polling in `update()` with timed settling states |
-| `HierarchicalController` | **Hierarchy**: a superstate handling E-stop once for all substates |
-| `Thermostat` | Event payloads via `sendEvent(evt, data)` / `getEventData()` |
+| `VendingMachine` | Events with payloads, simulated over Serial |
+| `Thermostat` | Event payloads via `sendEvent(evt, data)` and `getEventData()` |
+| `HierarchicalController` | Superstates: an industrial controller with a three-level hierarchy |
+| `ConnectionManager` | Platform-specific connection handling with automatic retry |
 | `ConnectionRetry` | Self-transitions and `PULSEHSM_SELF_TRANSITION_FULL_REINIT` (both modes) |
-| `ConnectionManager` | Auto-retry hierarchy; platform-specific WiFi on ESP32 |
 | `InterruptButton` | Injecting events from an ISR into the interrupt-safe queue |
 
 Start with `HierarchicalController` if you want to see why *hierarchical* matters.

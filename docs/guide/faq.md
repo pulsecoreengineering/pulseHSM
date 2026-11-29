@@ -48,11 +48,11 @@ No. PulseHSM has one active leaf at a time. For parallel regions, run two separa
 
 ### Can I send events from an ISR?
 
-Yes. On AVR and Cortex-M/SAMD/STM32/RP2040 targets the guard saves and restores the interrupt flag, so it is nest-safe. On ESP32 and fallback targets it uses `noInterrupts()`/`interrupts()`, which is not nest-safe. See [Platforms](platforms.md) for details.
+Yes. On AVR, Cortex-M, SAMD, STM32 and RP2040 it saves and restores the interrupt state while it enqueues, so it is safe to call from a hardware interrupt, including nested. On other targets (the ESP32 included) it falls back to `noInterrupts()` and `interrupts()`, which are safe from an ISR but do not nest. [Events & Payloads](events.md) has the per-platform notes.
 
 ### Can I send events from `entry()`, `exit()` or `update()`?
 
-Yes. Events from `entry()`, `exit()` or `update()` are queued normally. `update()` callbacks always run after the event-drain phase, so their events wait for the next tick. `entry()` and `exit()` run as part of a transition; if that transition was triggered by an event, their events may be dispatched in the same `update()` tick.
+Yes. An event sent from an `update()` callback is handled on the next `update()` call. An event sent from `entry()` or `exit()` is handled in the same call if an event caused that transition (the drain loop is still running), and on the next call otherwise.
 
 ### Can I send events from `onEvent()`?
 
@@ -62,7 +62,7 @@ Yes. An event sent from `onEvent()` goes into the queue and may be dispatched in
 
 ### Can I call `transitionTo()` from inside a callback?
 
-Yes, from any callback. The timing depends on where you call it. From `onEvent()`, the transition runs immediately after that handler and before the next queued event. From an `update()` callback, it is applied at step 4 of the same `update()` call. From `entry()`, it is applied after the new state's first `update()` callback — in the same tick if the transition was event-triggered, in the next tick otherwise. A call from `exit()` is discarded.
+Yes, from `onEvent()`, `update()` and `entry()`. A request from `onEvent()` runs right after that event, before the next one. A request from `update()` runs at the end of the same `update()` call. A request from `entry()` runs after the new state's first `update()` callback, in the same call if an event caused the entry and in the next call otherwise. A request from `exit()` is discarded, so don't make one.
 
 ### What is a self-transition?
 
@@ -102,4 +102,4 @@ If `update()` and every `sendEvent()` caller run on the same FreeRTOS task or co
 
 ### Can I use it on non-Arduino ARM bare-metal (no `<Arduino.h>`)?
 
-Not directly, but `PulseHSM.h` only calls `millis()`, `noInterrupts()` and `interrupts()`. If you provide those three as macros or inline functions, the rest compiles cleanly.
+Not directly. On a target that takes the fallback guard path, the header needs only `millis()`, `noInterrupts()` and `interrupts()`. If you provide those three as macros or inline functions, the rest compiles. If your toolchain defines `__CORTEX_M`, the CMSIS guard is chosen instead and needs `__get_PRIMASK()` and `__disable_irq()`.

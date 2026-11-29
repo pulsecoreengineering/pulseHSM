@@ -1,6 +1,6 @@
 # Platforms
 
-PulseHSM compiles and is tested in CI on AVR, ESP32, SAMD, RP2040 and STM32. The following notes cover each target.
+CI builds every example for five boards: Arduino Uno (AVR), ESP32, Arduino MKR Zero (SAMD), Raspberry Pi Pico (RP2040) and STM32 Blue Pill. The other targets below use the same code paths and should work, but CI does not build them.
 
 ## AVR (Arduino Uno, Nano, Mega and similar)
 
