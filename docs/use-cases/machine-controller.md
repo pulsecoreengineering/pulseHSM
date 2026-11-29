@@ -1,4 +1,4 @@
-# Industrial Machine Controller
+# Industrial machine controller
 
 **Demonstrates:** safety-critical E-stop via superstate event bubbling, deep
 hierarchy, `initialChild`, timed start-up sequence, `isInHierarchy()` for
@@ -26,13 +26,13 @@ MACHINE  (root superstate — E-stop handler here)
 ```
 
 **Events:**
-- `EVT_START` — IDLE → RUNNING (→ STARTING via `initialChild`)
-- `EVT_READY` — STARTING → OPERATING (→ NORMAL via `initialChild`)
-- `EVT_BOOST` — NORMAL → BOOSTING
-- `EVT_PAUSE` — any RUNNING child → PAUSED
-- `EVT_RESUME` — PAUSED → OPERATING (→ NORMAL)
-- `EVT_ESTOP` — **any state** → FAULT (handled at MACHINE superstate)
-- `EVT_RESET` — FAULT → IDLE
+- `EVT_START`: IDLE → RUNNING (→ STARTING via `initialChild`)
+- `EVT_READY`: STARTING → OPERATING (→ NORMAL via `initialChild`)
+- `EVT_BOOST`: NORMAL → BOOSTING
+- `EVT_PAUSE`: any RUNNING child → PAUSED
+- `EVT_RESUME`: PAUSED → OPERATING (→ NORMAL)
+- `EVT_ESTOP`: **any state** → FAULT (handled at MACHINE superstate)
+- `EVT_RESET`: FAULT → IDLE
 
 ## Full example
 

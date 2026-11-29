@@ -1,4 +1,4 @@
-# Device Connection Manager
+# Device connection manager
 
 **Demonstrates:** multi-level hierarchy, `initialChild`, timed retry with
 exponential backoff, event payloads (error code), `getPreviousState()` for
@@ -257,4 +257,4 @@ only a serial log.
 Because `ST_FAULT` is a sibling of both `ST_DISCONNECTED` and `ST_CONNECTED` (not
 a child of either), there is no single root superstate to put the fault handler on.
 Using the same function pointer for both superstates' `onEvent` is the clean
-solution — one function, two registrations.
+solution: one function, two registrations.

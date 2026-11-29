@@ -46,11 +46,11 @@ void setup() {
 void loop() { fsm.update(); }
 ```
 
-State indices come from the `enum`. The table uses [designated array initializers](https://gcc.gnu.org/onlinedocs/gcc/Designated-Inits.html) (`[ST_ON] = {...}`), so each row names its own slot explicitly. GCC requires the designators to appear in ascending order and without gaps — the enum already guarantees this if you write rows in `enum` order.
+State indices come from the `enum`. The table uses [designated array initializers](https://gcc.gnu.org/onlinedocs/gcc/Designated-Inits.html) (`[ST_ON] = {...}`), so each row names its own slot explicitly. GCC requires the designators to appear in ascending order and without gaps; the enum already guarantees this if you write rows in `enum` order.
 
 ## Step 2: add an event
 
-This adds an event handler to `ST_ON`. When `EVT_STOP` arrives while the LED is on, the machine moves to `ST_OFF`. Note that `ST_OFF` still has its 500 ms timeout back to `ST_ON`, so this intercepts only one leg of the blink — step 3 shows how to stop blinking entirely using a dedicated idle state.
+This adds an event handler to `ST_ON`. When `EVT_STOP` arrives while the LED is on, the machine moves to `ST_OFF`. Note that `ST_OFF` still has its 500 ms timeout back to `ST_ON`, so this intercepts only one leg of the blink; step 3 shows how to stop blinking entirely using a dedicated idle state.
 
 ```cpp
 enum Events : uint8_t { EVT_STOP = 1 };

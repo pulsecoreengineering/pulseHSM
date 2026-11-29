@@ -40,7 +40,7 @@ welcome.
 ## Tests
 
 The test suite lives in `test/test_pulsehsm.cpp` and compiles with a plain
-`g++` Makefile — no Arduino toolchain required. Each test function is named
+`g++` Makefile; no Arduino toolchain required. Each test function is named
 `test_<what_it_checks>()`. Add your test there before the final
 `return tests_failed;` line and call it from `main()`.
 
