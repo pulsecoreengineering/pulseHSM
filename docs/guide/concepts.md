@@ -56,3 +56,7 @@ An event from `sendEvent()` goes to the current leaf's `onEvent` handler first. 
 | Initial substate | The default child entered when a composite state is targeted directly |
 | Event bubbling | An unhandled event goes to the parent's handler |
 | Deferred transition | `transitionTo()` sets a pending state. A request from `onEvent()` runs right after that event, before the next one. A request from `update()` or a timeout runs at the end of the current `update()` call |
+
+## Superstate timeouts
+
+Only the current leaf's `timeoutMs` is checked on each `update()` tick. A `timeoutMs` on a composite state is never checked and never fires. To implement a timeout that spans all children of a composite, track elapsed time in `loop()` and call `sendEvent()` when the threshold is crossed.

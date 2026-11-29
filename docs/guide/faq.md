@@ -80,7 +80,7 @@ PulseHSM walks up from the source leaf to the LCA (lowest common ancestor) and c
 
 ### How much RAM does PulseHSM use?
 
-The [landing page](/) has a footprint table. In short, about 120 B on AVR and 160 B on ARM at the defaults. Each extra event slot costs about 5 B.
+The [landing page](/) has a footprint table. In short, 74 B on an Uno (AVR) and 96 B on an ESP32 at the defaults. Each extra event slot adds 5 B.
 
 ### Is PulseHSM safe to use in a tight `loop()` with no delay?
 
