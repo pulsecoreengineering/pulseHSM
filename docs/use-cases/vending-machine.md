@@ -210,11 +210,7 @@ void loop() {
 
 ## Notes
 
-- `CONFIRMED`'s `entry()` immediately calls `transitionTo(ST_DISPENSING)`. The
-  request is recorded as pending (a live transition is in progress, so it cannot
-  execute immediately). Once the transition into `CONFIRMED` finishes, step 4 of
-  the same `update()` tick applies the pending state: the machine is in
-  `DISPENSING` before `loop()` returns.
+- `CONFIRMED`'s `entry()` immediately calls `transitionTo(ST_DISPENSING)`. The request waits until `CONFIRMED`'s first `update()` callback has run. The machine entered `CONFIRMED` from an event handler, so that happens in the same `update()` call and the machine is in `DISPENSING` before `loop()` returns. Had a timeout caused the entry, the move to `DISPENSING` would happen in the next call.
 - `operationalEvent` returns `false` for any event it doesn't handle, so children
   can consume events like `EVT_COIN` and `EVT_SELECT` without them being swallowed
   by the superstate.

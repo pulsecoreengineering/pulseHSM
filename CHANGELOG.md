@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.1
+
+### Fixed
+- `begin()` now resets the dropped-events counter (`_dropped`) and the last event payload (`currentEventData`) to 0. Previously both persisted across a restart, which could cause stale reads from `getDroppedEvents()` and `getEventData()` after `begin()`.
+
 ## 2.0.0 — Breaking API change
 
 ### Changed (breaking)
@@ -49,7 +54,7 @@ PulseHSM fsm(TABLE, ST_COUNT);
 fsm.begin(ST_LED_ON);
 ```
 
-## 1.2.0
+## 1.2.1
 
 ### Added
 - **Initial (default) substates** — `setInitial(parent, child)` marks a direct

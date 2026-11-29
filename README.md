@@ -17,7 +17,7 @@ RP2040, SAMD and other Arduino-compatible targets.
 - Timed transitions (`timeoutMs` → `timeoutNext`)
 - Fixed-size, interrupt-safe event queue with optional `int32` payload
 - Event bubbling up the parent chain
-- Deferred transitions (applied at the end of `update()`)
+- Deferred transitions (from `update()` and timeouts, applied at the end of `update()`; from `onEvent()`, applied right after that event)
 - Fully static: everything sized at compile time
 
 ## Concepts
@@ -120,7 +120,7 @@ void update();  // call once per loop()
 
 // ---- Transitions & events ---------------------------------------------------
 
-// Deferred transition — applied at the end of the current update().
+// Deferred transition. From onEvent(): runs right after that event. From update(): runs at the end of update().
 void transitionTo(int toState);
 
 // Enqueue an event (interrupt-safe). Returns true if queued, false if full.
@@ -152,15 +152,19 @@ Each example is self-contained and compiled for AVR, ESP32, SAMD, RP2040, and ST
 
 | Example | Shows |
 |---|---|
-| `BlinkHSM` | Basics: leaf states, timed transitions, one event |
-| `TrafficLight` | Flat timed FSM; an event pre-empting a timed transition |
+| `Blink` | Minimal timed machine: two states that alternate through timeouts |
+| `ButtonHold` | Event-driven button with hold detection |
+| `TrafficLightTimed` | Chained timed transitions |
+| `TrafficLight` | Flat timed machine; an event cutting a timed state short |
 | `ButtonDebounce` | Polling in `update()` with timed settling states |
-| `MachineControl` | **Hierarchy**: a superstate handling E-stop once for all substates |
-| `Thermostat` | Event payloads via `sendEvent(evt, data)` / `getEventData()` |
+| `VendingMachine` | Events with payloads, simulated over Serial |
+| `Thermostat` | Event payloads via `sendEvent(evt, data)` and `getEventData()` |
+| `HierarchicalController` | Superstates: an industrial controller with a three-level hierarchy |
+| `ConnectionManager` | Platform-specific connection handling with automatic retry |
 | `ConnectionRetry` | Self-transitions and `PULSEHSM_SELF_TRANSITION_FULL_REINIT` (both modes) |
 | `InterruptButton` | Injecting events from an ISR into the interrupt-safe queue |
 
-Start with `MachineControl` if you want to see why *hierarchical* matters.
+Start with `HierarchicalController` if you want to see why *hierarchical* matters.
 
 ## Quick start
 

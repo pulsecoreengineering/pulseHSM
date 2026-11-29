@@ -36,7 +36,7 @@ Assign it to the `onEvent` field in the state's `StaticState` row. A state can l
 
 ## Reading the payload
 
-`getEventData()` returns the `int32_t` payload of the event being dispatched right now. Call it only inside an `onEvent` handler, or inside a callback invoked during event dispatch (`entry()`, `exit()` or `update()`) when you know an event triggered it. In general you can't assume that.
+`getEventData()` returns the `int32_t` payload of the event most recently dispatched. Read it inside `onEvent()`, where it always belongs to the event being handled. It keeps its value until the next event is dispatched, and `begin()` resets it to 0, so outside `onEvent()` you may be reading an old payload.
 
 ```cpp
 bool tempHandler(uint8_t e) {
