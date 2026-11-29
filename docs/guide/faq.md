@@ -52,11 +52,11 @@ Yes. While `sendEvent()` enqueues, it disables interrupts with a save and restor
 
 ### Can I send events from `entry()`, `exit()` or `update()`?
 
-Yes. An event sent during a callback is queued and dispatched on the next `update()` tick, not immediately.
+Yes. An event sent from `entry()`, `exit()` or `update()` is queued and dispatched on the next `update()` tick, because those callbacks run after the event-drain phase.
 
 ### Can I send events from `onEvent()`?
 
-Yes, and the same rule applies: the event queues and dispatches on the next tick.
+Yes. An event sent from `onEvent()` goes into the queue and may be dispatched in the same `update()` tick, if there is room in the queue and the drain loop has not yet exhausted its `PULSEHSM_MAX_EVENTS` guard.
 
 ## Transitions
 
@@ -80,7 +80,7 @@ PulseHSM walks up from the source leaf to the LCA (lowest common ancestor) and c
 
 ### How much RAM does PulseHSM use?
 
-The [landing page](/) has a footprint table. In short, about 160 B on AVR at the defaults. Each extra state slot costs about 16 B and each extra event slot about 5 B.
+The [landing page](/) has a footprint table. In short, about 120 B on AVR and 160 B on ARM at the defaults. Each extra event slot costs about 5 B.
 
 ### Is PulseHSM safe to use in a tight `loop()` with no delay?
 

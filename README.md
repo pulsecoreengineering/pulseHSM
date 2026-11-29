@@ -63,11 +63,12 @@ the machine descends all the way to the deepest initial leaf.
 
 ### Events
 
-Events are enqueued with `sendEvent()` (interrupt-safe) and dispatched one per
-`update()` tick. The machine walks from the current leaf up through its ancestors
-calling each state's `onEvent` until one returns `true` (handled). An `int32`
-payload can accompany every event; read it with `getEventData()` inside the
-handler.
+Events are enqueued with `sendEvent()` (interrupt-safe) and dispatched up to
+`PULSEHSM_MAX_EVENTS` per `update()` tick, in FIFO order. Each event is fully
+dispatched — and any resulting transition applied — before the next event is
+dequeued. The machine walks from the current leaf up through its ancestors calling
+each state's `onEvent` until one returns `true` (handled). An `int32` payload can
+accompany every event; read it with `getEventData()` inside the handler.
 
 ### Self-transitions
 

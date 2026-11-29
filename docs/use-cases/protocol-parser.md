@@ -239,8 +239,10 @@ here; the `update()` approach is shown to demonstrate dynamic timeout logic.
 
 **Queuing `EVT_FRAME_OK` / `EVT_FRAME_BAD` inside an event handler**  
 `receiving_event` calls `sendEvent()` and then `transitionTo(ST_VALIDATING)`.
-Both are deferred: the queued event fires after the transition completes, so
-`validating_event` receives it on the next tick. No race condition.
+The transition executes immediately after the handler returns (before the next
+dequeue). The queued `EVT_FRAME_OK` or `EVT_FRAME_BAD` is then the next event
+in the queue; `validating_event` receives it in the same `update()` call, after
+the state is already `ST_VALIDATING`. No race condition.
 
 **`COMPLETE` with immediate self-exit**  
 `complete_entry()` calls the application callback, then immediately queues a

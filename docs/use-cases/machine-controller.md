@@ -17,7 +17,7 @@ E-stop handler in every state. An HSM puts it once in the `RUNNING` superstate.
 MACHINE  (root superstate — E-stop handler here)
 ├── IDLE          (initial leaf; waiting for START command)
 ├── RUNNING       (superstate — all operational substates)
-│   ├── STARTING  (initial; 5 s warm-up, then → OPERATING)
+│   ├── STARTING  (initial; waits for EVT_READY, then → OPERATING)
 │   ├── OPERATING (superstate — normal production)
 │   │   ├── NORMAL    (initial; steady-state)
 │   │   └── BOOSTING  (temporary high-speed run; timeout → NORMAL)
@@ -103,7 +103,7 @@ bool running_event(uint8_t e) {
 
 // ---- STARTING -----------------------------------------------------------
 void starting_entry() {
-  Serial.println("STARTING — warm-up (5 s)…");
+  Serial.println("STARTING — waiting for hardware ready…");
   hw_spinUp();
 }
 
@@ -201,7 +201,7 @@ constexpr PulseHSM::StaticState TABLE[ST_COUNT] PULSEHSM_TABLE = {
     [ST_IDLE]      = { PULSEHSM_NAME("IDLE"),      nullptr, idleEntry,      nullptr,       0,     -1,        idleEvent,     ST_MACHINE,  -1          },
     [ST_FAULT]     = { PULSEHSM_NAME("FAULT"),     nullptr, fault_entry,    nullptr,       0,     -1,        fault_event,   ST_MACHINE,  -1          },
     [ST_RUNNING]   = { PULSEHSM_NAME("RUNNING"),   nullptr, running_entry,  running_exit,  0,     -1,        running_event, ST_MACHINE,  ST_STARTING },
-    [ST_STARTING]  = { PULSEHSM_NAME("STARTING"),  nullptr, starting_entry, nullptr,       5000,  -1,        starting_event,ST_RUNNING,  -1          },
+    [ST_STARTING]  = { PULSEHSM_NAME("STARTING"),  nullptr, starting_entry, nullptr,       0,     -1,        starting_event,ST_RUNNING,  -1          },
     [ST_PAUSED]    = { PULSEHSM_NAME("PAUSED"),    nullptr, paused_entry,   nullptr,       0,     -1,        paused_event,  ST_RUNNING,  -1          },
     [ST_OPERATING] = { PULSEHSM_NAME("OPERATING"), nullptr, operating_entry,nullptr,       0,     -1,        operating_event,ST_RUNNING, ST_NORMAL   },
     [ST_NORMAL]    = { PULSEHSM_NAME("NORMAL"),    nullptr, normal_entry,   nullptr,       0,     -1,        normal_event,  ST_OPERATING,-1          },
@@ -249,11 +249,12 @@ You add one state, one handler, and the safety behaviour covers the entire machi
 `transitionTo(ST_RUNNING)` resolves: `ST_RUNNING` → `ST_STARTING` (leaf).  
 `transitionTo(ST_OPERATING)` resolves: `ST_OPERATING` → `ST_NORMAL` (leaf).
 
-**`STARTING` timeout with `EVT_READY` override**  
-The warm-up timeout (`5000 ms`, `timeoutNext = -1`) is intentionally left without
-a target (`-1`) — the real transition comes from an `EVT_READY` event sent when
-the hardware confirms it is ready. Setting `timeoutNext = ST_OPERATING` instead
-would give an automatic fallback after 5 s even without hardware confirmation.
+**`STARTING` driven entirely by `EVT_READY`**  
+`STARTING` has no automatic timeout (`timeoutMs = 0`). The transition to
+`OPERATING` only happens when `EVT_READY` is sent, i.e. when the hardware
+explicitly confirms it is ready. If you want a safety timeout (e.g. go to
+`ST_FAULT` after 5 s with no confirmation), set `timeoutMs = 5000` and
+`timeoutNext = ST_FAULT`.
 
 **`isInHierarchy()` for the status line**  
 The display code asks "is the machine currently running?" without caring which

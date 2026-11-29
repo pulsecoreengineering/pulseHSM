@@ -12,7 +12,7 @@ The `PulseHSMCritical` guard saves and restores `SREG` (`cli()`, then restore), 
 
 ## ESP32
 
-The guard uses `noInterrupts()` and `interrupts()` (the fallback path), which map to `portDISABLE_INTERRUPTS()` on FreeRTOS. It is safe for ISRs on the same core.
+The guard uses `noInterrupts()` and `interrupts()` (the fallback path), which map to `portDISABLE_INTERRUPTS()` on FreeRTOS. It is safe for a single ISR calling `sendEvent()` on the same core, but it is **not nest-safe**: if one ISR can interrupt another and both call `sendEvent()`, add your own mutex.
 
 For producers on the other core of the ESP32's two, wrap `sendEvent()` in a `portMUX_TYPE` spinlock, or use a FreeRTOS queue to deliver events to the core that runs `update()`.
 

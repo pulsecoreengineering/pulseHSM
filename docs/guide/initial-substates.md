@@ -60,8 +60,8 @@ constexpr PulseHSM::StaticState TABLE[ST_COUNT] PULSEHSM_TABLE = {
 
 fsm.begin(ST_OTHER);
 fsm.update();
-fsm.transitionTo(ST_ROOT);   // resolves all the way down to LEAF
-fsm.update();
+fsm.transitionTo(ST_ROOT);
+fsm.update();   // resolves ST_ROOT all the way down to ST_LEAF
 // getCurrentState() == ST_LEAF
 // entry order: ROOT entry(), MID entry(), LEAF entry()
 ```

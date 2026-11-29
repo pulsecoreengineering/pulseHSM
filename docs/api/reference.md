@@ -57,12 +57,12 @@ PULSEHSM_VALIDATE_TABLE(table, count)
 
 This macro runs `static_assert` checks on `table` at compile time. It fails the build if:
 
-- a state has an out-of-range `parent` or `timeoutNext`
-- the parent/child links form a cycle
-- a state is deeper than `PULSEHSM_MAX_DEPTH`
-- a composite state (one with `initialChild != -1`) has no valid direct child
-
-A timeout with `timeoutMs > 0` and `timeoutNext == -1` is allowed on purpose. Only clearly invalid index values are caught.
+- the declared element count does not match the actual number of rows
+- a state has an out-of-range or self-referencing `parent`
+- the parent/child links form a cycle or exceed `PULSEHSM_MAX_DEPTH`
+- a composite state has an `initialChild` that is not a direct child of it
+- a leaf state has `initialChild` set to anything other than `-1`
+- `timeoutMs` and `timeoutNext` are not both set or both unset (a half-wired timeout can never fire)
 
 Put it right after the table and before the `PulseHSM` instance. Anything that used to hang at runtime is now a compile error.
 
@@ -102,10 +102,10 @@ void update();
 
 The scheduler tick. Call it once per `loop()`. Each tick does four things in this order:
 
-1. Drains the event queue and dispatches each event through `onEvent` bubbling.
-2. Checks the current state's timeout. If it has elapsed, the transition becomes pending.
-3. Runs the `update()` callbacks from the root down to the current leaf.
-4. Applies the pending transition, whether it came from `transitionTo()`, a timeout, or an event handler that called `transitionTo()`.
+1. Dequeues events one at a time (up to `PULSEHSM_MAX_EVENTS`) and dispatches each through `onEvent` bubbling. If a handler calls `transitionTo()`, the transition executes before the next event is dequeued.
+2. Checks the current leaf's timeout. If it has elapsed, the transition becomes pending.
+3. Runs the `update()` callbacks from the outermost ancestor down to the current leaf.
+4. Applies a pending transition that was requested by a timeout or an `update()` callback.
 
 ---
 
@@ -115,9 +115,7 @@ The scheduler tick. Call it once per `loop()`. Each tick does four things in thi
 void transitionTo(int newState);
 ```
 
-Requests a transition to `newState`. The transition is deferred: it is applied at the end of the current `update()` tick, after the `update()` callbacks have run.
-
-You can call it from `entry()`, `exit()`, `update()` or `onEvent()`. If you call it from `entry()` or `exit()`, while another transition is already running, the request is recorded and applied on the next `update()`.
+Requests a transition to `newState`. When called from `onEvent()`, the transition runs immediately after that event is dispatched and before the next queued event. When called from `update()` or from `entry()`/`exit()` during a running transition, the request is recorded as pending and applied at step 4 of the current `update()` tick.
 
 `newState` can be a leaf or a composite with `initialChild` set.
 
