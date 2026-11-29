@@ -36,6 +36,8 @@ ROOT_MENU             (initial screen)
 #define PULSEHSM_MAX_EVENTS 16
 #include "PulseHSM.h"
 
+extern PulseHSM fsm;   // defined below, after the state table
+
 // ---- State indices -------------------------------------------------------
 enum StateID : int8_t {
     ST_ROOT = 0, ST_SCREENSAVER, ST_MAIN_MENU,
