@@ -15,8 +15,9 @@
 #define PULSEHSM_MAX_DEPTH 4       // max number of ANCESTORS a leaf may have
 #endif
 
-// When 0 (default), a transition to the state you are already in is a no-op:
-// no exit/entry callbacks re-run. Set to 1 to force a full exit/re-entry.
+// When 0 (default), a transition to the state you are already in is lightweight:
+// only entryTime is reset; no exit/entry callbacks re-run. Set to 1 to force a
+// full exit/re-entry.
 #ifndef PULSEHSM_SELF_TRANSITION_FULL_REINIT
 #define PULSEHSM_SELF_TRANSITION_FULL_REINIT 0
 #endif
@@ -76,7 +77,7 @@ static_assert(PULSEHSM_MAX_DEPTH >= 1,
 #endif
 
 // ============================================================================
-// Interrupt-safe critical section (RAII) - REMAINS ENTIRELY UNCHANGED
+// Interrupt-safe critical section (RAII)
 // ============================================================================
 class PulseHSMCritical {
 #if defined(__AVR__)
@@ -137,13 +138,15 @@ public:
     // Run the scheduler. Call once per loop().
     void update();
 
-    // Request a transition. Applied by update(), never mid-callback.
+    // Request a transition. Applied at the end of update(). Exception: when
+    // called from an onEvent() handler, the transition runs immediately after
+    // that event is dispatched and before the next event in the queue.
     void transitionTo(int newState);
 
     // Enqueue an event (interrupt safe). Returns false if the queue is full.
     bool sendEvent(uint8_t event, int32_t data = 0);
 
-    // Getters - interface remains consistent with existing applications.
+    // Getters
     int getCurrentState() const;
     const char* getStateName(int idx) const;
     const char* getCurrentName() const;

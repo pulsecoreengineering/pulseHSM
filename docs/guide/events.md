@@ -90,7 +90,7 @@ To make the queue deeper:
 
 ## Event ordering
 
-Events are dispatched first in, first out, in the order they were enqueued. Within a single `update()` call, PulseHSM drains the whole queue, dispatching once per event, before it checks timeouts and runs `update()` callbacks.
+Events are dispatched first in, first out, in the order they were enqueued. Within a single `update()` call, PulseHSM dequeues up to `PULSEHSM_MAX_EVENTS` events (one at a time, applying any transition between each), before it checks timeouts and runs `update()` callbacks. Any events that arrive after the guard is exhausted are handled on the next tick.
 
 ## Defining event constants
 

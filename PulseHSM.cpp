@@ -63,6 +63,8 @@ bool PulseHSM::begin(int startState) {
     entryTime = millis();
     evtHead = 0;
     evtCount = 0;
+    _dropped = 0;
+    currentEventData = 0;
     inTransition = false;
     _cacheCurrent();
     _callEntryChain(leaf);

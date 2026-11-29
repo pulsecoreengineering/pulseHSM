@@ -39,7 +39,7 @@ PulseHSM fsm(TABLE, ST_COUNT);
 fsm.begin(ST_LED_ON);
 ```
 
-## v1.2.0 (2025-07-15)
+## v1.2.1 (2025-07-15)
 
 First public release, superseded by v2.0.0.
 

@@ -21,7 +21,7 @@ bool onEstop(uint8_t e);
 
 constexpr PulseHSM::StaticState TABLE[ST_COUNT] PULSEHSM_TABLE = {
     [ST_RUNNING]   = { PULSEHSM_NAME("RUNNING"),   nullptr, nullptr,    nullptr, 0, -1, onEstop,  -1,         ST_STARTING },
-    [ST_STARTING]  = { PULSEHSM_NAME("STARTING"),  nullptr, startEntry, nullptr, 3000, -1, nullptr, ST_RUNNING, -1 },
+    [ST_STARTING]  = { PULSEHSM_NAME("STARTING"),  nullptr, startEntry, nullptr, 3000, ST_OPERATING, nullptr, ST_RUNNING, -1 },
     [ST_OPERATING] = { PULSEHSM_NAME("OPERATING"), nullptr, opEntry,    nullptr, 0, -1, nullptr, ST_RUNNING,   -1 },
     [ST_FAULT]     = { PULSEHSM_NAME("FAULT"),     nullptr, faultEntry, nullptr, 0, -1, nullptr, -1,           -1 },
 };
@@ -64,7 +64,7 @@ These numbers are for the defaults (`PULSEHSM_MAX_EVENTS 8`, `PULSEHSM_MAX_DEPTH
 | AVR (ATmega328P) | ~1.1 KB | ~120 B |
 | ARM Cortex-M (ESP32, RP2040, STM32, SAMD) | ~1.4 KB | ~160 B |
 
-On AVR the `StaticState` table lives in flash (`PULSEHSM_TABLE = PROGMEM`), so each state adds no RAM. Raising `PULSEHSM_MAX_EVENTS` adds 5 bytes of RAM per slot.
+On AVR the `StaticState` table lives in flash (`PULSEHSM_TABLE = PROGMEM`), so each state adds no RAM to the struct table itself. However, the name string pointed to by each `name` field is ordinary `.rodata` and still lands in SRAM unless you set `PULSEHSM_NAMES=0`. Raising `PULSEHSM_MAX_EVENTS` adds 5 bytes of RAM per slot.
 
 ## Limitations
 
