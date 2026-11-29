@@ -4,7 +4,7 @@
 
 ### Can I use PulseHSM without the Arduino framework?
 
-Not yet. `PulseHSM.h` includes `<Arduino.h>` for `millis()`, `noInterrupts()` and `interrupts()`, so a bare-metal port needs those three symbols stubbed. A framework-agnostic build is on the roadmap. Open an issue if you need it sooner.
+Not yet. `PulseHSM.h` includes `<Arduino.h>` and calls `millis()`, `noInterrupts()` and `interrupts()`. A target that uses the fallback interrupt guard needs only those three symbols stubbed. On AVR the header also uses `avr/pgmspace.h`, and the Cortex-M and RP2040 guards use CMSIS and Pico SDK calls. A framework-agnostic build is on the roadmap. Open an issue if you need it sooner.
 
 ### How many states can I have?
 
@@ -48,11 +48,11 @@ No. PulseHSM has one active leaf at a time. For parallel regions, run two separa
 
 ### Can I send events from an ISR?
 
-Yes. While `sendEvent()` enqueues, it disables interrupts with a save and restore, not a global clear, so it is safe to call from a hardware interrupt. [Events & Payloads](events.md) has the per-platform interrupt notes.
+Yes. On AVR and Cortex-M/SAMD/STM32/RP2040 targets the guard saves and restores the interrupt flag, so it is nest-safe. On ESP32 and fallback targets it uses `noInterrupts()`/`interrupts()`, which is not nest-safe. See [Platforms](platforms.md) for details.
 
 ### Can I send events from `entry()`, `exit()` or `update()`?
 
-Yes. An event sent from `entry()`, `exit()` or `update()` is queued and dispatched on the next `update()` tick, because those callbacks run after the event-drain phase.
+Yes. Events from `entry()`, `exit()` or `update()` are queued normally. `update()` callbacks always run after the event-drain phase, so their events wait for the next tick. `entry()` and `exit()` run as part of a transition; if that transition was triggered by an event, their events may be dispatched in the same `update()` tick.
 
 ### Can I send events from `onEvent()`?
 
@@ -62,7 +62,7 @@ Yes. An event sent from `onEvent()` goes into the queue and may be dispatched in
 
 ### Can I call `transitionTo()` from inside a callback?
 
-Yes, from any callback. Transitions are deferred to the end of `update()`. Calling `transitionTo()` from inside `entry()` or `exit()`, while a transition is already running, is safe. The new target is recorded and applied on the next `update()`.
+Yes, from any callback. The timing depends on where you call it. From `onEvent()`, the transition runs immediately after that handler and before the next queued event. From an `update()` callback, it is applied at step 4 of the same `update()` call. From `entry()`, it is applied after the new state's first `update()` callback — in the same tick if the transition was event-triggered, in the next tick otherwise. A call from `exit()` is discarded.
 
 ### What is a self-transition?
 
@@ -84,7 +84,7 @@ The [landing page](/) has a footprint table. In short, about 120 B on AVR and 16
 
 ### Is PulseHSM safe to use in a tight `loop()` with no delay?
 
-Yes. `update()` runs in O(depth) time with no heap access and no blocking calls. On a 16 MHz ATmega328P, a typical `update()` with no pending events finishes in under 10 µs.
+Yes. `update()` runs in O(depth) time with no heap access and no blocking calls.
 
 ### Does `millis()` rollover break timeouts?
 

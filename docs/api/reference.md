@@ -27,7 +27,6 @@ struct StaticState {
 };
 ```
 
-The fields follow the argument order of the original `addState()`, with `initialChild` added as the ninth.
 
 Two macros help with tables:
 
@@ -115,7 +114,9 @@ The scheduler tick. Call it once per `loop()`. Each tick does four things in thi
 void transitionTo(int newState);
 ```
 
-Requests a transition to `newState`. When called from `onEvent()`, the transition runs immediately after that event is dispatched and before the next queued event. When called from `update()` or from `entry()`/`exit()` during a running transition, the request is recorded as pending and applied at step 4 of the current `update()` tick.
+Requests a transition to `newState`. When it is called from `onEvent()`, the transition runs immediately after that event is dispatched and before the next queued event. When it is called from an `update()` callback, the rest of the callback still runs and the transition is applied at step 4 of the same `update()` call. If you call it more than once, the last call wins.
+
+A request made from `exit()` is discarded. A request made from `entry()` is applied after the new state's first `update()` callback: in the same `update()` call if an event caused the entry, and in the next call if a timeout or an `update()` request did.
 
 `newState` can be a leaf or a composite with `initialChild` set.
 
@@ -201,7 +202,7 @@ Returns the `name` of the previous state. It returns `""` before the first trans
 int32_t getEventData() const;
 ```
 
-Returns the `int32_t` payload of the event being dispatched. It is only valid inside an `onEvent` callback, or inside any callback that an `onEvent` callback calls synchronously.
+Returns the `int32_t` payload of the event most recently dispatched. Read it inside `onEvent()`, where it always belongs to the event being handled. It keeps its value until the next event is dispatched, and `begin()` resets it to 0, so outside `onEvent()` you may be reading an old payload.
 
 ---
 

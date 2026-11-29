@@ -2,6 +2,11 @@
 
 All notable changes to PulseHSM are documented here.
 
+## v2.0.1
+
+### Fixed
+- `begin()` now resets the dropped-events counter and the last event payload to 0. Previously both persisted across a restart.
+
 ## v2.0.0: breaking API change
 
 ### Changed (breaking)

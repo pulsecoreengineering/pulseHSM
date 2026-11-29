@@ -1,6 +1,6 @@
 # Platforms
 
-PulseHSM compiles and is tested in CI on all of the following targets.
+PulseHSM compiles and is tested in CI on AVR, ESP32, SAMD, RP2040 and STM32. The following notes cover each target.
 
 ## AVR (Arduino Uno, Nano, Mega and similar)
 
