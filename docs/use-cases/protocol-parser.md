@@ -32,6 +32,8 @@ COMPLETE      (frame ready; application reads it, then → IDLE)
 #define PULSEHSM_MAX_EVENTS 32   // larger queue: bytes arrive fast
 #include "PulseHSM.h"
 
+extern PulseHSM parser;   // defined below, after the state table
+
 // ---- State indices -------------------------------------------------------
 enum StateID : int8_t { ST_IDLE = 0, ST_RECEIVING, ST_VALIDATING, ST_COMPLETE, ST_COUNT };
 

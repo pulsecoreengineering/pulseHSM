@@ -31,6 +31,8 @@ OUT_OF_SERVICE  ← EVT_SERVICED → OPERATIONAL
 #define PULSEHSM_MAX_EVENTS 16
 #include "PulseHSM.h"
 
+extern PulseHSM fsm;   // defined below, after the state table
+
 // ---- State indices -------------------------------------------------------
 enum StateID : int8_t {
     ST_OPERATIONAL = 0, ST_OUT_OF_SERVICE,

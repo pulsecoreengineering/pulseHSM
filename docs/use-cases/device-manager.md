@@ -31,6 +31,8 @@ FAULT          (unrecoverable error; requires user intervention)
 #define PULSEHSM_MAX_EVENTS 16
 #include "PulseHSM.h"
 
+extern PulseHSM fsm;   // defined below, after the state table
+
 // ---- State indices -------------------------------------------------------
 enum StateID : int8_t {
     ST_DISCONNECTED = 0, ST_CONNECTED, ST_FAULT,

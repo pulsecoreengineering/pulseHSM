@@ -40,6 +40,8 @@ MACHINE  (root superstate — E-stop handler here)
 #define PULSEHSM_MAX_EVENTS 16
 #include "PulseHSM.h"
 
+extern PulseHSM fsm;   // defined below, after the state table
+
 // ---- State indices -------------------------------------------------------
 enum StateID : int8_t {
     ST_MACHINE = 0, ST_IDLE, ST_FAULT, ST_RUNNING,
