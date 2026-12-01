@@ -221,11 +221,13 @@ bash test/run_tests.sh
 ```
 
 CI (`.github/workflows/ci.yml`) runs those tests in both self-transition modes
-and compiles every example for AVR, ESP32, SAMD, RP2040, and STM32 on each push.
+and compiles every example for AVR, ESP32, ESP8266, SAMD, RP2040, and STM32 (F1 and F4) on each push.
 
 ## Interrupt safety
 
-`sendEvent()` is safe to call from an ISR. On AVR and ARM Cortex-M the queue is
-guarded with a save/restore critical section. On dual-core parts (ESP32, RP2040)
-it is safe from ISRs and tasks on the **same core**; a producer on the other core
-needs its own synchronisation.
+`sendEvent()` is safe to call from `loop()`, from an ISR (nested ISRs included), and
+on ESP32 and RP2040 from the other core or another FreeRTOS task. The queue is
+guarded by a critical section that saves and restores the interrupt state, and on
+the dual-core parts it also takes a spinlock. Mark ISRs that call it with
+`PULSEHSM_ISR_ATTR`, which places them in IRAM on ESP32 and ESP8266 and is empty
+elsewhere.

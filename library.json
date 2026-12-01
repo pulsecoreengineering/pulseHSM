@@ -1,6 +1,6 @@
 {
   "name": "PulseHSM",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "description": "Tiny hierarchical state machine for embedded C++ — compile-time flash-resident state tables, nested states, event bubbling, and timed transitions.",
   "keywords": ["hsm", "state-machine", "embedded", "finite-state-machine", "arduino", "avr", "esp32", "rp2040", "stm32", "samd"],
   "authors": [

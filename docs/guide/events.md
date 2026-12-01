@@ -62,15 +62,15 @@ RUNNING        (onEvent handles EVT_ESTOP for the whole subgraph)
 
 ## ISR safety
 
-`sendEvent()` is safe to call from an interrupt service routine. On AVR and ARM Cortex-M it uses a save/restore critical section that is safe to nest. On RP2040 it uses `save_and_disable_interrupts()` and `restore_interrupts()`.
+`sendEvent()` is safe to call from an interrupt service routine, including from an ISR that interrupts another one. Its critical section saves the interrupt state and restores it afterwards, so it never switches interrupts on inside an ISR. [Platforms](platforms.md) lists the mechanism for each chip.
 
 ```cpp
-void IRAM_ATTR onButtonFall() {      // ESP32 ISR attribute
-  fsm.sendEvent(EVT_BUTTON_PRESS);   // safe, the ring buffer is guarded
+void PULSEHSM_ISR_ATTR onButtonFall() {   // in IRAM on ESP32 and ESP8266, empty elsewhere
+  fsm.sendEvent(EVT_BUTTON_PRESS);        // safe, the ring buffer is guarded
 }
 ```
 
-On dual-core chips (ESP32, RP2040), `sendEvent()` is safe from ISRs and tasks on the same core as `update()`. A producer on the other core needs its own synchronisation, such as a mutex or a core-safe queue wrapper.
+On dual-core chips (ESP32, RP2040), `sendEvent()` is also safe from the other core and from any FreeRTOS task: the critical section takes a spinlock that the other core waits for.
 
 ## Queue depth and overflow
 

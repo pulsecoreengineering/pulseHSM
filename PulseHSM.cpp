@@ -1,5 +1,9 @@
 #include "PulseHSM.h"
 
+#if defined(ESP32)
+portMUX_TYPE pulseHsmMux = portMUX_INITIALIZER_UNLOCKED;   // one lock for every PulseHSM
+#endif
+
 PulseHSM::PulseHSM(const StaticState* stateTable, uint8_t count) {
     _states = stateTable;
     _stateCount = count;
@@ -119,7 +123,7 @@ void PulseHSM::transitionTo(int newState) {
     if (newState >= 0 && newState < _stateCount) pendingState = (int8_t)newState;
 }
 
-bool PulseHSM::sendEvent(uint8_t event, int32_t data) {
+bool PULSEHSM_ISR_ATTR PulseHSM::sendEvent(uint8_t event, int32_t data) {   // called from ISRs
     PulseHSMCritical crit;
     if (evtCount < PULSEHSM_MAX_EVENTS) {
         uint8_t slot = (uint8_t)((evtHead + evtCount) & (PULSEHSM_MAX_EVENTS - 1));
