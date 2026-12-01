@@ -37,6 +37,12 @@ jobs:
           - fqbn: STMicroelectronics:stm32:GenF1:pnum=BLUEPILL_F103C8
             core: STMicroelectronics:stm32
             index: "--additional-urls https://raw.githubusercontent.com/stm32duino/BoardManagerFiles/main/package_stmicroelectronics_index.json"
+          - fqbn: STMicroelectronics:stm32:GenF4:pnum=GENERIC_F411RCTX
+            core: STMicroelectronics:stm32
+            index: "--additional-urls https://raw.githubusercontent.com/stm32duino/BoardManagerFiles/main/package_stmicroelectronics_index.json"
+          - fqbn: esp8266:esp8266:generic
+            core: esp8266:esp8266
+            index: "--additional-urls https://arduino.esp8266.com/stable/package_esp8266com_index.json"
     steps:
       - uses: actions/checkout@v4
 

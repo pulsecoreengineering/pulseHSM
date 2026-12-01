@@ -79,15 +79,64 @@ static_assert(PULSEHSM_MAX_DEPTH >= 1,
 // ============================================================================
 // Interrupt-safe critical section (RAII)
 // ============================================================================
+// Guards the event queue. It must be right in three situations: called from
+// loop(), called from inside an interrupt (where it must leave interrupts as
+// it found them, never switch them back on), and called from the other core
+// on dual-core chips (ESP32, RP2040), which masking interrupts cannot stop.
+
+// The Raspberry Pi Pico core ships the pico-sdk; a hardware spinlock keeps the
+// second core out as well.
+#if defined(ARDUINO_ARCH_RP2040) && defined(__has_include)
+  #if __has_include(<hardware/sync.h>)
+    #include <hardware/sync.h>
+    #define PULSEHSM_RP2040_SPINLOCK 1
+  #endif
+#endif
+
+#if defined(ESP32)
+  extern portMUX_TYPE pulseHsmMux;     // defined in PulseHSM.cpp
+#endif
+
+// Code that an interrupt calls must sit in IRAM on ESP8266, and on ESP32 when
+// the interrupt runs while the flash is busy. Mark your own ISR with it too.
+#if defined(ESP32) || defined(ESP8266)
+  #define PULSEHSM_ISR_ATTR IRAM_ATTR
+#else
+  #define PULSEHSM_ISR_ATTR
+#endif
+
 class PulseHSMCritical {
 #if defined(__AVR__)
     uint8_t s_;
   public:
     PulseHSMCritical() : s_(SREG) { cli(); }
-    ~PulseHSMCritical() { SREG = s_; }
+    // cli() is a compiler barrier, the SREG write is not: without this one the
+    // compiler may move queue writes past the point where interrupts return.
+    ~PulseHSMCritical() { __asm__ __volatile__("" ::: "memory"); SREG = s_; }
+#elif defined(ESP32)
+  public:
+    // A spinlock: keeps out the other core and interrupts on this one, and the
+    // _SAFE variants work from tasks and from interrupts alike.
+    PulseHSMCritical()  { portENTER_CRITICAL_SAFE(&pulseHsmMux); }
+    ~PulseHSMCritical() { portEXIT_CRITICAL_SAFE(&pulseHsmMux); }
+#elif defined(ESP8266)
+    uint32_t ps_;
+  public:
+    // Raise the interrupt level, then put the previous level back, so a call
+    // from inside an interrupt leaves interrupts as it found them.
+    PulseHSMCritical() : ps_(xt_rsil(15)) {}
+    ~PulseHSMCritical() { xt_wsr_ps(ps_); }
+#elif defined(PULSEHSM_RP2040_SPINLOCK)
+    uint32_t s_;
+  public:
+    // Takes a hardware spinlock (the other core waits) and masks interrupts on
+    // this core; the saved state goes back on release, so it nests.
+    PulseHSMCritical() : s_(spin_lock_blocking(spin_lock_instance(PICO_SPINLOCK_ID_STRIPED_FIRST))) {}
+    ~PulseHSMCritical() { spin_unlock(spin_lock_instance(PICO_SPINLOCK_ID_STRIPED_FIRST), s_); }
 #elif defined(ARDUINO_ARCH_RP2040)
     uint32_t s_;
   public:
+    // An RP2040 core without the pico-sdk headers: safe on this core only.
     PulseHSMCritical() : s_(save_and_disable_interrupts()) {}
     ~PulseHSMCritical() { restore_interrupts(s_); }
 #elif defined(__CORTEX_M) || defined(ARDUINO_ARCH_SAMD) || \
@@ -98,6 +147,8 @@ class PulseHSMCritical {
     ~PulseHSMCritical() { if (!pri_) __enable_irq(); }
 #else
   public:
+    // Unknown platform: interrupts() switches interrupts on unconditionally,
+    // so do not call sendEvent() from an interrupt here.
     PulseHSMCritical() { noInterrupts(); }
     ~PulseHSMCritical() { interrupts(); }
 #endif
@@ -143,7 +194,8 @@ public:
     // that event is dispatched and before the next event in the queue.
     void transitionTo(int newState);
 
-    // Enqueue an event (interrupt safe). Returns false if the queue is full.
+    // Enqueue an event. Safe from loop(), from an interrupt, and from the other
+    // core on ESP32 and RP2040. Returns false if the queue is full.
     bool sendEvent(uint8_t event, int32_t data = 0);
 
     // Getters

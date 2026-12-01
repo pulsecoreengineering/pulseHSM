@@ -5,14 +5,11 @@
 // the queue's critical-section guarding is for: the ISR and update() can touch
 // the queue concurrently without corrupting it.
 //
-// IRAM_ATTR is required for ISRs on ESP32; on AVR it's harmlessly empty.
-// Compatible: AVR, ESP32, RP2040, STM32, SAMD.
+// PULSEHSM_ISR_ATTR puts the ISR in IRAM on ESP32 and ESP8266, where that is
+// required; elsewhere it is empty.
+// Compatible: AVR, ESP32, ESP8266, RP2040, STM32, SAMD.
 
 #include "PulseHSM.h"
-
-#ifndef IRAM_ATTR
-#define IRAM_ATTR
-#endif
 
 enum StateID : uint8_t { ST_WAITING = 0, ST_TRIGGERED, ST_COUNT };
 enum Evt     : uint8_t { EVT_PRESS = 1 };
@@ -40,7 +37,7 @@ bool waitingEvent(uint8_t e) {
 }
 
 // Keep ISRs tiny: just enqueue. All real work happens in the state handlers.
-void IRAM_ATTR onButtonFall() { fsm.sendEvent(EVT_PRESS); }
+void PULSEHSM_ISR_ATTR onButtonFall() { fsm.sendEvent(EVT_PRESS); }
 
 void setup() {
     Serial.begin(115200);

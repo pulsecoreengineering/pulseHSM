@@ -1,10 +1,10 @@
 # Platforms
 
-CI builds every example for five boards: Arduino Uno (AVR), ESP32, Arduino MKR Zero (SAMD), Raspberry Pi Pico (RP2040) and STM32 Blue Pill. The other targets below use the same code paths and should work, but CI does not build them.
+CI builds every example for seven boards: Arduino Uno (AVR), ESP32, ESP8266, Arduino MKR Zero (SAMD), Raspberry Pi Pico (RP2040), STM32 Blue Pill (F103) and a generic STM32F411RC. The other targets below use the same code paths and should work, but CI does not build them.
 
 ## AVR (Arduino Uno, Nano, Mega and similar)
 
-The `PulseHSMCritical` guard saves and restores `SREG` (`cli()`, then restore), which is safe to nest. It works correctly when `sendEvent()` is called from a timer ISR while the main loop is inside `update()`.
+The `PulseHSMCritical` guard saves and restores `SREG` (`cli()`, then restore), which is safe to nest. A compiler barrier before the restore keeps the queue writes inside the guarded section. It works correctly when `sendEvent()` is called from a timer ISR while the main loop is inside `update()`.
 
 - Timeouts use `millis()`, as on any Arduino.
 - The core defines `LED_BUILTIN`.
@@ -12,21 +12,23 @@ The `PulseHSMCritical` guard saves and restores `SREG` (`cli()`, then restore), 
 
 ## ESP32
 
-The guard uses `noInterrupts()` and `interrupts()` (the fallback path), which map to `portDISABLE_INTERRUPTS()` on FreeRTOS. It is safe for a single ISR calling `sendEvent()` on the same core, but it is **not nest-safe**: if one ISR can interrupt another and both call `sendEvent()`, add your own mutex.
+The guard takes a `portMUX_TYPE` spinlock with `portENTER_CRITICAL_SAFE()` and `portEXIT_CRITICAL_SAFE()`. That keeps out the other core as well as interrupts on this one, works from tasks and from ISRs, and is safe to nest. So `sendEvent()` can be called from any ISR, any FreeRTOS task and either core. `sendEvent()` itself is placed in IRAM.
 
-For producers on the other core of the ESP32's two, wrap `sendEvent()` in a `portMUX_TYPE` spinlock, or use a FreeRTOS queue to deliver events to the core that runs `update()`.
-
-Mark ISR callbacks with `IRAM_ATTR`:
+Mark ISR callbacks with `PULSEHSM_ISR_ATTR` (it is `IRAM_ATTR` here):
 
 ```cpp
-void IRAM_ATTR buttonISR() { fsm.sendEvent(EVT_PRESS); }
+void PULSEHSM_ISR_ATTR buttonISR() { fsm.sendEvent(EVT_PRESS); }
 ```
+
+## ESP8266
+
+The guard raises the interrupt level with `xt_rsil(15)` and restores the previous level with `xt_wsr_ps()`, so it is safe to nest and leaves interrupts as it found them when called from an ISR. `sendEvent()` is placed in IRAM, which the ESP8266 requires for anything an ISR calls. Mark ISRs with `PULSEHSM_ISR_ATTR`.
 
 ## RP2040 (Arduino-Pico / earlephilhower core)
 
-The guard uses `save_and_disable_interrupts()` and `restore_interrupts()` from the Pico SDK, which the arduino-pico core always provides. It is safe to nest.
+The guard takes a Pico SDK hardware spinlock with `spin_lock_blocking()` and releases it with `spin_unlock()`. Taking it masks interrupts on this core and makes the other core wait, and releasing it restores the saved interrupt state, so it is safe to nest. `sendEvent()` can be called from ISRs and from either core (`loop()` or `loop1()`).
 
-The cross-core caveat is the same as on ESP32. ISRs on the same core are safe, and producers on the other core need a `spin_lock` or a hardware FIFO.
+If a core lacks the Pico SDK's `hardware/sync.h`, the guard falls back to `save_and_disable_interrupts()` and `restore_interrupts()`, which protect this core only.
 
 ```cpp
 // Mark ISR with the right attribute for arduino-pico:
@@ -58,7 +60,7 @@ PulseHSMCritical() { noInterrupts(); }
 ~PulseHSMCritical() { interrupts(); }
 ```
 
-This is not safe to nest, but it works for most single-core bare-metal targets where `sendEvent()` is only called from one ISR at a time.
+`interrupts()` switches interrupts on unconditionally, so on these targets call `sendEvent()` from `loop()` only, not from an ISR. Open an issue for your board and it can get a proper guard.
 
 ## Host and desktop (test builds)
 

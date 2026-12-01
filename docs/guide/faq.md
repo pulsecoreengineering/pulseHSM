@@ -48,7 +48,7 @@ No. PulseHSM has one active leaf at a time. For parallel regions, run two separa
 
 ### Can I send events from an ISR?
 
-Yes. On AVR, Cortex-M, SAMD, STM32 and RP2040 it saves and restores the interrupt state while it enqueues, so it is safe to call from a hardware interrupt, including nested. On other targets (the ESP32 included) it falls back to `noInterrupts()` and `interrupts()`, which are safe from an ISR but do not nest. [Events & Payloads](events.md) has the per-platform notes.
+Yes. On AVR, Cortex-M (SAMD, STM32, nRF52, Teensy), ESP32, ESP8266 and RP2040 it saves and restores the interrupt state while it enqueues, so it is safe to call from a hardware interrupt, including nested. Mark the ISR with `PULSEHSM_ISR_ATTR`. Only on an unknown target, which falls back to `noInterrupts()` and `interrupts()`, should you call it from `loop()` only. [Platforms](platforms.md) has the per-platform notes.
 
 ### Can I send events from `entry()`, `exit()` or `update()`?
 
@@ -94,11 +94,11 @@ No. Every time comparison uses unsigned subtraction (`millis() - entryTime`), wh
 
 ### RP2040 dual-core: is cross-core `sendEvent()` safe?
 
-Only if you add your own synchronisation. `sendEvent()` disables interrupts on the calling core, which does nothing against a concurrent call from the other core. On dual-core projects, put a `mutex_t` (Pico SDK) or a `portMUX_TYPE` (FreeRTOS) around `sendEvent()`.
+Yes. `sendEvent()` takes a hardware spinlock, so `loop1()` on the second core can send events while `loop()` calls `update()`. Call `update()` from one core only.
 
 ### Does PulseHSM work on ESP32 with FreeRTOS tasks?
 
-If `update()` and every `sendEvent()` caller run on the same FreeRTOS task or core, you need no extra locking. If several tasks send events, wrap `sendEvent()` in a mutex.
+Yes. `sendEvent()` takes a spinlock, so any task on either core can send events, as can ISRs. Call `update()` from one task only.
 
 ### Can I use it on non-Arduino ARM bare-metal (no `<Arduino.h>`)?
 

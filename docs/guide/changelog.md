@@ -2,6 +2,18 @@
 
 All notable changes to PulseHSM are documented here.
 
+## v2.0.2
+
+### Fixed
+- `sendEvent()` is now safe from the other core on ESP32 and RP2040. The ESP32 guard takes a `portMUX_TYPE` spinlock (`portENTER_CRITICAL_SAFE`), and the RP2040 guard takes a Pico SDK hardware spinlock. Before, both only masked interrupts on the calling core, so a call from the other core could corrupt the queue.
+- `sendEvent()` from an ISR on ESP32 and ESP8266 no longer switches interrupts back on inside the ISR. Both used the `noInterrupts()`/`interrupts()` fallback, which re-enables unconditionally. ESP8266 now saves and restores the interrupt level with `xt_rsil()`/`xt_wsr_ps()`.
+- `sendEvent()` is placed in IRAM on ESP32 and ESP8266, as code called from an ISR must be.
+- AVR: a compiler barrier before `SREG` is restored keeps the queue writes inside the critical section.
+
+### Added
+- `PULSEHSM_ISR_ATTR`: marks an ISR for IRAM on ESP32 and ESP8266, empty elsewhere. The InterruptButton example uses it.
+- CI builds every example for ESP8266 and STM32F411RC as well.
+
 ## v2.0.1
 
 ### Fixed
