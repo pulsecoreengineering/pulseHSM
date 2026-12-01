@@ -50,6 +50,10 @@ void produce() {
 void producerTask(void*) { while (!started) { } produce(); vTaskDelete(nullptr); }
 #define TWO_CORES 1
 #elif defined(ARDUINO_ARCH_RP2040) && !defined(ARDUINO_ARCH_MBED)   // arduino-pico runs loop1() on core 1
+// Explicit declarations prevent arduino-cli from generating conflicting static prototypes.
+// The RP2040 core (RP2040Support.h) declares loop1()/setup1() extern "C"; the sketch must match.
+void setup1();
+void loop1();
 void setup1() { }
 void loop1() { static bool done = false; if (started && !done) { produce(); done = true; } }
 #define TWO_CORES 1
